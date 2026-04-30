@@ -1,0 +1,914 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ДокументПро</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+:root {
+  --bg:      #f5f5f7;
+  --white:   #ffffff;
+  --border:  #e4e4e7;
+  --border2: #d1d1d6;
+  --muted:   #f9f9fb;
+  --text:    #18181b;
+  --text2:   #71717a;
+  --text3:   #a1a1aa;
+  --accent:  #18181b;
+  --blue:    #2563eb;
+  --green:   #16a34a;
+  --amber:   #b45309;
+  --red:     #dc2626;
+  --purple:  #6d28d9;
+  --sidebar: 228px;
+  --r:       8px;
+  --sh:      0 1px 2px rgba(0,0,0,.06), 0 1px 3px rgba(0,0,0,.04);
+}
+html.dark {
+  --bg:      #0f0f11;
+  --white:   #18181b;
+  --border:  #27272a;
+  --border2: #3f3f46;
+  --muted:   #1c1c1f;
+  --text:    #fafafa;
+  --text2:   #a1a1aa;
+  --text3:   #52525b;
+  --accent:  #fafafa;
+  --blue:    #60a5fa;
+  --green:   #4ade80;
+  --amber:   #fbbf24;
+  --red:     #f87171;
+  --purple:  #a78bfa;
+  --sh:      0 1px 3px rgba(0,0,0,.3);
+}
+html.dark .tag-green  { background:#052e16; color:#4ade80; border-color:#166534; }
+html.dark .tag-amber  { background:#1c1400; color:#fbbf24; border-color:#78350f; }
+html.dark .tag-red    { background:#1f0707; color:#f87171; border-color:#7f1d1d; }
+html.dark .tag-gray   { background:#0c1a3a; color:#60a5fa; border-color:#1e3a6e; }
+html.dark .tag-gray { background:#1a0e2e; color:#a78bfa; border-color:#4c1d95; }
+html.dark .tag-gray   { background:#27272a; color:#a1a1aa; border-color:#3f3f46; }
+html.dark .alert-amber { background:#1c1400; }
+html.dark .alert-red   { background:#1f0707; }
+html.dark .notif.unread { background:#111318; }
+html.dark .sb-mark svg { fill: #18181b; }
+html.dark .sb-mark { background: #fafafa; }
+html { font-size: 14px; }
+body { font-family: 'Inter', system-ui, sans-serif; background: var(--bg); color: var(--text); -webkit-font-smoothing: antialiased; }
+
+/* layout */
+.app { display: flex; min-height: 100vh; }
+
+/* sidebar */
+.sidebar {
+  width: var(--sidebar); background: var(--white);
+  border-right: 1px solid var(--border);
+  position: fixed; inset: 0 auto 0 0;
+  display: flex; flex-direction: column;
+  z-index: 200; transition: transform .22s ease;
+}
+.sb-logo {
+  display: flex; align-items: center; gap: 10px;
+  padding: 18px 16px 14px;
+  border-bottom: 1px solid var(--border);
+}
+.sb-mark {
+  width: 28px; height: 28px; border-radius: 6px;
+  background: var(--text); display: flex; align-items: center;
+  justify-content: center; flex-shrink: 0;
+}
+.sb-mark svg { width: 14px; height: 14px; fill: #fff; }
+.sb-name { font-size: 14px; font-weight: 700; letter-spacing: -.3px; }
+.sb-sub  { font-size: 10px; color: var(--text3); margin-top: 1px; }
+
+.sb-nav { flex: 1; padding: 10px 8px; overflow-y: auto; }
+.sb-section { margin-bottom: 20px; }
+.sb-label {
+  font-size: 10px; font-weight: 600; color: var(--text3);
+  text-transform: uppercase; letter-spacing: .08em;
+  padding: 0 8px; margin-bottom: 2px;
+}
+.sb-link {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 7px 8px; border-radius: 6px;
+  font-size: 13px; font-weight: 500; color: var(--text2);
+  cursor: pointer; transition: all .1s; margin-bottom: 1px;
+}
+.sb-link:hover { background: var(--bg); color: var(--text); }
+.sb-link.active { background: var(--accent-bg); color: var(--accent); }
+.sb-link .lbl { flex: 1; }
+.sb-cnt {
+  font-size: 10px; font-weight: 700;
+  background: rgba(0,0,0,.1); color: var(--text2);
+  padding: 1px 6px; border-radius: 10px;
+  flex-shrink: 0; min-width: 18px; text-align: center;
+}
+.sb-link.active .sb-cnt { background: rgba(37,99,235,.2); color: var(--accent); }
+.sb-cnt.alert { background: var(--text); color: var(--white); }
+.sb-link.active .sb-cnt.alert { background: rgba(37,99,235,.15); color: var(--accent); }
+
+.sb-user {
+  padding: 12px 14px; border-top: 1px solid var(--border);
+  display: flex; align-items: center; gap: 10px;
+}
+.sb-ava {
+  width: 30px; height: 30px; border-radius: 50%;
+  background: var(--text); display: flex; align-items: center;
+  justify-content: center; font-size: 11px; font-weight: 700; color: #fff; flex-shrink: 0;
+}
+.sb-uname { font-size: 13px; font-weight: 600; line-height: 1.3; }
+.sb-urole { font-size: 11px; color: var(--text3); }
+
+/* main */
+.main { flex: 1; margin-left: var(--sidebar); display: flex; flex-direction: column; min-height: 100vh; }
+
+/* topbar */
+.topbar {
+  height: 52px; background: var(--white);
+  border-bottom: 1px solid var(--border);
+  display: flex; align-items: center; gap: 10px;
+  padding: 0 20px; position: sticky; top: 0; z-index: 100;
+}
+.tb-title { font-size: 14px; font-weight: 600; flex: 1; }
+.tb-search {
+  display: flex; align-items: center; gap: 8px;
+  background: var(--muted); border: 1px solid var(--border);
+  border-radius: 7px; padding: 5px 11px;
+  font-size: 12.5px; color: var(--text3); width: 190px; cursor: text;
+}
+.tb-search svg { width: 13px; height: 13px; flex-shrink: 0; opacity: .5; }
+.kbd-hint { font-size: 10px; background: var(--white); border: 1px solid var(--border2); border-radius: 4px; padding: 0 4px; color: var(--text3); margin-left: auto; }
+.btn {
+  display: inline-flex; align-items: center; gap: 5px;
+  padding: 6px 13px; border-radius: 7px; border: none;
+  font-size: 12.5px; font-weight: 600; cursor: pointer;
+  font-family: inherit; transition: opacity .1s; white-space: nowrap;
+}
+.btn-dark { background: var(--accent); color: #fff; }
+.btn-dark:hover { background: #1d4ed8; }
+.btn-ghost { background: var(--white); color: var(--text); border: 1px solid var(--border2); }
+.btn-ghost:hover { background: var(--muted); }
+.btn-sm { padding: 5px 11px; font-size: 12px; }
+.notif-btn {
+  width: 32px; height: 32px; border-radius: 7px;
+  border: 1px solid var(--border); background: var(--white);
+  display: flex; align-items: center; justify-content: center;
+  cursor: pointer; position: relative;
+}
+.notif-btn svg { width: 15px; height: 15px; stroke: var(--text2); fill: none; }
+.notif-dot { position: absolute; top: 5px; right: 5px; width: 6px; height: 6px; border-radius: 50%; background: var(--text); border: 1.5px solid #fff; }
+.ham-btn {
+  width: 32px; height: 32px; border-radius: 7px;
+  border: 1px solid var(--border); background: var(--white);
+  display: none; align-items: center; justify-content: center; cursor: pointer;
+}
+.ham-btn svg { width: 16px; height: 16px; stroke: var(--text); fill: none; }
+
+/* content */
+.content { padding: 22px 22px 60px; flex: 1; }
+.page { display: none; }
+.page.active { display: block; }
+
+/* page header */
+.ph { display: flex; align-items: flex-start; justify-content: space-between; margin-bottom: 20px; gap: 12px; }
+.ph-title { font-size: 18px; font-weight: 700; letter-spacing: -.4px; }
+.ph-sub { font-size: 12.5px; color: var(--text2); margin-top: 3px; }
+.ph-actions { display: flex; gap: 8px; align-items: center; flex-shrink: 0; }
+
+/* stats grid */
+.stats { display: grid; grid-template-columns: repeat(4,1fr); gap: 12px; margin-bottom: 18px; }
+.stat {
+  background: var(--white); border: 1px solid var(--border);
+  border-radius: var(--r); padding: 16px 18px; box-shadow: var(--sh);
+}
+.stat-label { font-size: 11.5px; font-weight: 500; color: var(--text2); margin-bottom: 8px; }
+.stat-val { font-size: 22px; font-weight: 700; letter-spacing: -.5px; margin-bottom: 4px; }
+.stat-delta { font-size: 11.5px; font-weight: 500; color: var(--text3); }
+.stat-delta.pos { color: var(--text2); }
+.stat-delta.neg { color: var(--text2); }
+
+/* grids */
+.g2  { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 14px; }
+.g3  { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 14px; margin-bottom: 14px; }
+.g64 { display: grid; grid-template-columns: 1.55fr 1fr; gap: 14px; margin-bottom: 14px; }
+.gap { display: flex; flex-direction: column; gap: 14px; }
+
+/* card */
+.card { background: var(--white); border: 1px solid var(--border); border-radius: var(--r); box-shadow: var(--sh); overflow: hidden; }
+.card-h { display: flex; align-items: center; justify-content: space-between; padding: 13px 16px; border-bottom: 1px solid var(--border); }
+.card-ht { font-size: 13px; font-weight: 600; }
+.card-ha { font-size: 12px; color: var(--accent); cursor: pointer; font-weight: 500; }
+.card-ha:hover { text-decoration: underline; }
+.card-b { padding: 16px; }
+
+/* table */
+.tbl { width: 100%; border-collapse: collapse; }
+.tbl th { text-align: left; padding: 8px 14px; font-size: 11px; font-weight: 600; color: var(--text3); text-transform: uppercase; letter-spacing: .06em; border-bottom: 1px solid var(--border); background: var(--muted); }
+.tbl td { padding: 11px 14px; font-size: 13px; border-bottom: 1px solid var(--border); vertical-align: middle; }
+.tbl tr:last-child td { border-bottom: none; }
+.tbl tbody tr { cursor: pointer; }
+.tbl tbody tr:hover td { background: var(--muted); }
+
+/* badge — minimal pill */
+.tag {
+  display: inline-flex; align-items: center;
+  padding: 2px 8px; border-radius: 4px;
+  font-size: 11.5px; font-weight: 600; letter-spacing: .01em;
+  border: 1px solid transparent;
+}
+.tag-green  { background: #f0fdf4; color: #15803d; border-color: #bbf7d0; }
+.tag-amber  { background: #fffbeb; color: #b45309; border-color: #fde68a; }
+.tag-red    { background: #fef2f2; color: #dc2626; border-color: #fecaca; }
+.tag-gray   { background: #eff6ff; color: #1d4ed8; border-color: #bfdbfe; }
+.tag-gray { background: #f5f3ff; color: #6d28d9; border-color: #ddd6fe; }
+.tag-gray   { background: var(--muted); color: var(--text2); border-color: var(--border); }
+
+/* deal row */
+.dl { display: flex; align-items: center; gap: 12px; padding: 12px 16px; border-bottom: 1px solid var(--border); cursor: pointer; transition: background .1s; }
+.dl:last-child { border-bottom: none; }
+.dl:hover { background: var(--muted); }
+.dl-id { font-size: 11px; font-weight: 600; color: var(--text3); min-width: 68px; letter-spacing: .02em; }
+.dl-info { flex: 1; min-width: 0; }
+.dl-name { font-size: 13px; font-weight: 600; margin-bottom: 2px; }
+.dl-meta { font-size: 11.5px; color: var(--text2); }
+.dl-bar { height: 2px; background: var(--border); border-radius: 1px; margin-top: 6px; }
+.dl-fill { height: 100%; border-radius: 1px; }
+.dl-amt { text-align: right; flex-shrink: 0; }
+.dl-sum { font-size: 13px; font-weight: 700; }
+.dl-paid { font-size: 11px; color: var(--text3); margin-top: 1px; }
+
+/* activity */
+.act { display: flex; gap: 10px; padding: 9px 0; border-bottom: 1px solid var(--border); }
+.act:last-child { border-bottom: none; }
+.act-dot { width: 6px; height: 6px; border-radius: 50%; margin-top: 5px; flex-shrink: 0; }
+.act-text { font-size: 12.5px; line-height: 1.4; }
+.act-time { font-size: 11px; color: var(--text3); margin-top: 1px; }
+
+/* bar chart */
+.bars { display: flex; align-items: flex-end; gap: 7px; height: 64px; }
+.bar { flex: 1; border-radius: 3px 3px 0 0; background: var(--border); transition: background .1s; cursor: pointer; }
+.bar:hover, .bar.hi { background: var(--text); }
+.bar-lbls { display: flex; gap: 7px; margin-top: 5px; }
+.bar-lbl { flex: 1; text-align: center; font-size: 10px; color: var(--text3); }
+
+/* payment */
+.pay { display: flex; align-items: center; gap: 11px; padding: 11px 16px; border-bottom: 1px solid var(--border); }
+.pay:last-child { border-bottom: none; }
+.pay-dir { width: 28px; height: 28px; border-radius: 50%; border: 1.5px solid var(--border2); display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+.pay-dir svg { width: 12px; height: 12px; stroke: var(--text2); fill: none; stroke-width: 2.5; }
+.pay-info { flex: 1; }
+.pay-name { font-size: 13px; font-weight: 500; }
+.pay-date { font-size: 11.5px; color: var(--text3); margin-top: 1px; }
+.pay-val { font-size: 13.5px; font-weight: 700; }
+.pay-in  { color: var(--text); }
+.pay-out { color: var(--red); }
+
+/* contractor */
+.cont { display: flex; align-items: center; gap: 11px; padding: 12px 16px; border-bottom: 1px solid var(--border); }
+.cont:last-child { border-bottom: none; }
+.cont-ava { width: 34px; height: 34px; border-radius: 50%; background: var(--text); display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 700; color: #fff; flex-shrink: 0; }
+.cont-name { font-size: 13px; font-weight: 600; }
+.cont-inn  { font-size: 11px; color: var(--text3); }
+.cont-r { text-align: right; }
+.cont-sum { font-size: 13.5px; font-weight: 700; }
+
+/* archive */
+.arc { display: flex; align-items: center; gap: 12px; padding: 12px 16px; border-bottom: 1px solid var(--border); cursor: pointer; }
+.arc:last-child { border-bottom: none; }
+.arc:hover { background: var(--muted); }
+.arc-ico { width: 32px; height: 32px; border-radius: 6px; border: 1px solid var(--border); background: var(--muted); display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+.arc-ico svg { width: 15px; height: 15px; stroke: var(--text2); fill: none; stroke-width: 1.5; }
+.arc-name { font-size: 13px; font-weight: 500; }
+.arc-meta { font-size: 11.5px; color: var(--text3); margin-top: 1px; }
+.arc-date { text-align: right; flex-shrink: 0; font-size: 11.5px; color: var(--text3); }
+
+/* timeline */
+.tl { padding-left: 16px; position: relative; }
+.tl::before { content:''; position: absolute; left: 4px; top: 5px; bottom: 5px; width: 1px; background: var(--border); }
+.tl-item { position: relative; padding: 0 0 14px 14px; }
+.tl-item::before { content:''; position: absolute; left: -12px; top: 4px; width: 8px; height: 8px; border-radius: 50%; background: var(--border2); border: 2px solid var(--white); }
+.tl-item.done::before { background: var(--border2); }
+.tl-item.now::before  { background: var(--accent); box-shadow: 0 0 0 3px rgba(37,99,235,.15); }
+.tl-text { font-size: 12.5px; font-weight: 500; }
+.tl-time { font-size: 11px; color: var(--text3); margin-top: 1px; }
+
+/* notif */
+.notif { display: flex; gap: 11px; padding: 13px 16px; border-bottom: 1px solid var(--border); cursor: pointer; transition: background .1s; }
+.notif:hover { background: var(--muted); }
+.notif.unread { background: var(--muted); }
+.notif-ico { width: 32px; height: 32px; border-radius: 50%; border: 1px solid var(--border); display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+.notif-ico svg { width: 14px; height: 14px; stroke: var(--text2); fill: none; stroke-width: 1.8; }
+.notif-title { font-size: 13px; font-weight: 600; margin-bottom: 2px; }
+.notif-text  { font-size: 12.5px; color: var(--text2); line-height: 1.4; }
+.notif-time  { font-size: 11px; color: var(--text3); margin-top: 3px; }
+.unread-dot  { width: 6px; height: 6px; border-radius: 50%; background: var(--text2); margin-top: 8px; flex-shrink: 0; }
+
+/* toggle */
+.tog { width: 36px; height: 20px; background: var(--border2); border-radius: 10px; position: relative; cursor: pointer; transition: background .18s; flex-shrink: 0; }
+.tog.on { background: var(--accent); }
+.tog::after { content:''; position: absolute; width: 14px; height: 14px; border-radius: 50%; background: #fff; top: 3px; left: 3px; transition: left .18s; box-shadow: 0 1px 2px rgba(0,0,0,.2); }
+.tog.on::after { left: 19px; }
+
+/* settings */
+.srow { display: flex; align-items: center; justify-content: space-between; padding: 13px 16px; border-bottom: 1px solid var(--border); }
+.srow:last-child { border-bottom: none; }
+.srow-lbl { font-size: 13px; font-weight: 500; }
+.srow-sub { font-size: 11.5px; color: var(--text3); margin-top: 1px; }
+
+/* form */
+.fg { margin-bottom: 14px; }
+.fl { font-size: 11.5px; font-weight: 600; color: var(--text2); margin-bottom: 5px; display: block; letter-spacing: .02em; }
+.fi, .fs, .fta {
+  width: 100%; padding: 8px 11px; border-radius: 7px;
+  border: 1px solid var(--border2); background: var(--white);
+  font-size: 13px; color: var(--text); font-family: inherit; outline: none;
+  transition: border-color .12s, box-shadow .12s;
+}
+.fi:focus, .fs:focus, .fta:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(37,99,235,.1); }
+.fta { height: 76px; resize: none; }
+.fr { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+
+/* alert */
+.alert { border-radius: 7px; padding: 12px 14px; margin-bottom: 14px; border-left: 3px solid; }
+.alert-amber { background: #fffbeb; border-color: var(--amber); }
+.alert-red   { background: #fef2f2; border-color: var(--red); }
+.alert-title { font-size: 12.5px; font-weight: 600; margin-bottom: 2px; }
+.alert-text  { font-size: 12px; color: var(--text2); }
+
+/* tax */
+.tax-row { display: flex; align-items: center; gap: 14px; padding: 13px 16px; border-bottom: 1px solid var(--border); }
+.tax-row:last-child { border-bottom: none; }
+.tax-date { width: 40px; text-align: center; flex-shrink: 0; }
+.tax-day  { font-size: 20px; font-weight: 700; letter-spacing: -.5px; line-height: 1; }
+.tax-mon  { font-size: 9px; text-transform: uppercase; font-weight: 600; color: var(--text3); letter-spacing: .06em; }
+.tax-name { font-size: 13px; font-weight: 600; }
+.tax-sub  { font-size: 12px; color: var(--text2); margin-top: 2px; }
+
+/* divider label */
+.sec-lbl { font-size: 10.5px; font-weight: 700; color: var(--text3); text-transform: uppercase; letter-spacing: .08em; margin-bottom: 8px; }
+
+/* mobile bottom nav */
+.mob-nav {
+  display: none; position: fixed; bottom: 0; left: 0; right: 0;
+  background: var(--white); border-top: 1px solid var(--border);
+  padding: 6px 0 env(safe-area-inset-bottom,6px); z-index: 300;
+}
+.mob-nav-inner { display: flex; }
+.mob-nav-btn {
+  flex: 1; display: flex; flex-direction: column; align-items: center;
+  gap: 3px; padding: 5px 2px; cursor: pointer;
+  font-size: 10px; font-weight: 500; color: var(--text3);
+  transition: color .12s; position: relative;
+}
+.mob-nav-btn svg { width: 20px; height: 20px; stroke: currentColor; fill: none; stroke-width: 1.8; }
+.mob-nav-btn.active { color: var(--text); }
+.mob-cnt { position: absolute; top: 3px; right: calc(50% - 18px); background: var(--red); color: #fff; font-size: 9px; font-weight: 700; padding: 0 3px; border-radius: 6px; min-width: 13px; text-align: center; border: 1.5px solid #fff; }
+
+/* overlay */
+.ov { display: none; position: fixed; inset: 0; background: rgba(0,0,0,.25); z-index: 190; }
+.ov.on { display: block; }
+
+/* responsive */
+@media (max-width: 1024px) {
+  .stats { grid-template-columns: 1fr 1fr; }
+  .g3    { grid-template-columns: 1fr 1fr; }
+}
+@media (max-width: 768px) {
+  .sidebar { transform: translateX(-100%); }
+  .sidebar.open { transform: none; }
+  .main { margin-left: 0; }
+  .ham-btn { display: flex; }
+  .tb-search { display: none; }
+  .mob-nav { display: flex; flex-direction: column; }
+  .content { padding: 16px 14px 80px; }
+  .stats  { grid-template-columns: 1fr 1fr; gap: 10px; }
+  .g2, .g64, .g3 { grid-template-columns: 1fr; }
+  .fr { grid-template-columns: 1fr; }
+  .tbl th:nth-child(n+5), .tbl td:nth-child(n+5) { display: none; }
+}
+@media (max-width: 420px) {
+  .stats { grid-template-columns: 1fr; }
+}
+
+/* SVG icons helper — inline */
+.ico { display: inline-flex; align-items: center; justify-content: center; }
+</style>
+</head>
+<body>
+<div class="app">
+
+<!-- SIDEBAR -->
+<aside class="sidebar" id="sidebar">
+  <div class="sb-logo">
+    <div class="sb-mark">
+      <svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+    </div>
+    <div>
+      <div class="sb-name">ДокументПро</div>
+      <div class="sb-sub">ЭДО для ИП</div>
+    </div>
+  </div>
+  <nav class="sb-nav">
+    <div class="sb-section">
+      <div class="sb-label">Главное</div>
+      <div class="sb-link active" data-p="dashboard"><span class="lbl">Дашборд</span></div>
+      <div class="sb-link" data-p="deals"><span class="lbl">Сделки</span><span class="sb-cnt">12</span></div>
+      <div class="sb-link" data-p="documents"><span class="lbl">Документы</span></div>
+    </div>
+    <div class="sb-section">
+      <div class="sb-label">Финансы</div>
+      <div class="sb-link" data-p="payments"><span class="lbl">Платежи</span><span class="sb-cnt alert">3</span></div>
+      <div class="sb-link" data-p="selfemployed"><span class="lbl">Самозанятые</span></div>
+    </div>
+    <div class="sb-section">
+      <div class="sb-label">Хранение</div>
+      <div class="sb-link" data-p="archive"><span class="lbl">Архив</span></div>
+      <div class="sb-link" data-p="tax"><span class="lbl">Налоги</span></div>
+    </div>
+    <div class="sb-section">
+      <div class="sb-label">Система</div>
+      <div class="sb-link" data-p="notifications"><span class="lbl">Уведомления</span><span class="sb-cnt">5</span></div>
+      <div class="sb-link" data-p="settings"><span class="lbl">Настройки</span></div>
+    </div>
+  </nav>
+  <div class="sb-user">
+    <div class="sb-ava">ИС</div>
+    <div>
+      <div class="sb-uname">Иванов А. С.</div>
+      <div class="sb-urole">ИП · УСН 6%</div>
+    </div>
+  </div>
+</aside>
+<div class="ov" id="ov" onclick="closeSB()"></div>
+
+<main class="main">
+  <header class="topbar">
+    <div class="ham-btn" onclick="toggleSB()">
+      <svg viewBox="0 0 24 24"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+    </div>
+    <div class="tb-title" id="tbTitle">Дашборд</div>
+    <div class="tb-search">
+      <svg viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+      Поиск&hellip;
+      <span class="kbd-hint">⌘K</span>
+    </div>
+    <button class="btn btn-dark" onclick="go('new-deal')">+ Новая сделка</button>
+    <div class="notif-btn" id="themeBtn" onclick="toggleTheme()" title="Сменить тему">
+      <svg id="themeIcon" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.8"><path d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"/></svg>
+    </div>
+    <div class="notif-btn" onclick="go('notifications')">
+      <svg viewBox="0 0 24 24" stroke-width="1.8"><path d="M18 8A6 6 0 006 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 01-3.46 0"/></svg>
+      <div class="notif-dot"></div>
+    </div>
+  </header>
+
+  <div class="content" id="content">
+
+    <!-- ══════ DASHBOARD ══════ -->
+    <div class="page active" id="p-dashboard">
+      <div class="ph">
+        <div><div class="ph-title">Добрый день, Александр</div><div class="ph-sub">Сводка по вашей деятельности</div></div>
+      </div>
+      <div class="stats">
+        <div class="stat">
+          <div class="stat-label">Активных сделок</div>
+          <div class="stat-val">12</div>
+          <div class="stat-delta pos">↑ 3 за месяц</div>
+        </div>
+        <div class="stat">
+          <div class="stat-label">Получено в апреле</div>
+          <div class="stat-val">284 700 ₽</div>
+          <div class="stat-delta pos">↑ 18% к марту</div>
+        </div>
+        <div class="stat">
+          <div class="stat-label">Ожидают подписи</div>
+          <div class="stat-val">7</div>
+          <div class="stat-delta neg">ожидают 3+ дней</div>
+        </div>
+        <div class="stat">
+          <div class="stat-label">Налог (квартал)</div>
+          <div class="stat-val">17 082 ₽</div>
+          <div class="stat-delta neg">до 25 апреля</div>
+        </div>
+      </div>
+      <div class="g64">
+        <div class="card">
+          <div class="card-h"><span class="card-ht">Активные сделки</span><span class="card-ha" onclick="go('deals')">Все сделки →</span></div>
+          <div class="dl" onclick="go('deal-detail')">
+            <div class="dl-id">ДЛ-0042</div>
+            <div class="dl-info">
+              <div class="dl-name">ООО «Технологии Будущего»</div>
+              <div class="dl-meta">Разработка ПО</div>
+              <div class="dl-bar"><div class="dl-fill" style="width:80%;background:var(--text)"></div></div>
+            </div>
+            <div class="dl-amt"><div class="dl-sum">120 000 ₽</div><div class="dl-paid">оплачено 96 000</div></div>
+          </div>
+          <div class="dl">
+            <div class="dl-id">ДЛ-0041</div>
+            <div class="dl-info">
+              <div class="dl-name">ИП Смирнова Е.В.</div>
+              <div class="dl-meta">Консалтинг</div>
+              <div class="dl-bar"><div class="dl-fill" style="width:50%;background:var(--border2)"></div></div>
+            </div>
+            <div class="dl-amt"><div class="dl-sum">45 000 ₽</div><div class="dl-paid">не оплачено</div></div>
+          </div>
+          <div class="dl">
+            <div class="dl-id">ДЛ-0040</div>
+            <div class="dl-info">
+              <div class="dl-name">ООО «Медиа Групп»</div>
+              <div class="dl-meta">Дизайн</div>
+              <div class="dl-bar"><div class="dl-fill" style="width:35%;background:var(--text)"></div></div>
+            </div>
+            <div class="dl-amt"><div class="dl-sum">78 000 ₽</div><div class="dl-paid">аванс 30 000</div></div>
+          </div>
+        </div>
+        <div class="gap">
+          <div class="card">
+            <div class="card-h"><span class="card-ht">Поступления</span></div>
+            <div class="card-b">
+              <div class="bars">
+                <div class="bar" style="height:44%"></div>
+                <div class="bar" style="height:60%"></div>
+                <div class="bar" style="height:38%"></div>
+                <div class="bar" style="height:72%"></div>
+                <div class="bar" style="height:54%"></div>
+                <div class="bar hi" style="height:90%"></div>
+              </div>
+              <div class="bar-lbls">
+                <div class="bar-lbl">Ноя</div><div class="bar-lbl">Дек</div>
+                <div class="bar-lbl">Янв</div><div class="bar-lbl">Фев</div>
+                <div class="bar-lbl">Мар</div><div class="bar-lbl">Апр</div>
+              </div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-h"><span class="card-ht">События</span></div>
+            <div class="card-b" style="padding:8px 16px 12px">
+              <div class="act"><div class="act-dot" style="background:var(--text3)"></div><div><div class="act-text">Платёж 96 000 ₽ — ООО «Технологии»</div><div class="act-time">2 часа назад</div></div></div>
+              <div class="act"><div class="act-dot" style="background:var(--text3)"></div><div><div class="act-text">Акт №41 ожидает подписи 5 дней</div><div class="act-time">5 часов назад</div></div></div>
+              <div class="act"><div class="act-dot" style="background:var(--text3)"></div><div><div class="act-text">Акт №42 отправлен через ЭДО</div><div class="act-time">вчера, 14:22</div></div></div>
+              <div class="act"><div class="act-dot" style="background:var(--text3)"></div><div><div class="act-text">Чек самозанятого верифицирован</div><div class="act-time">вчера, 11:05</div></div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══════ СДЕЛКИ ══════ -->
+    <div class="page" id="p-deals">
+      <div class="ph"><div class="ph-title">Сделки</div><div class="ph-actions"><button class="btn btn-dark btn-sm" onclick="go('new-deal')">+ Новая сделка</button></div></div>
+      <div class="card">
+        <table class="tbl">
+          <thead><tr><th>Номер</th><th>Контрагент</th><th>Тип</th><th>Сумма</th><th>Статус</th><th>Документы</th><th>Дата</th></tr></thead>
+          <tbody>
+            <tr onclick="go('deal-detail')">
+              <td style="font-size:11.5px;color:var(--text3);font-weight:600">ДЛ-0042</td>
+              <td><strong>ООО «Технологии Будущего»</strong></td>
+              <td style="color:var(--text2)">Разработка ПО</td>
+              <td><strong>120 000 ₽</strong></td>
+              <td><span class="tag tag-green">Подписан</span></td>
+              <td><span class="tag tag-gray">4 / 4</span></td>
+              <td style="color:var(--text3);font-size:11.5px">12.04.2025</td>
+            </tr>
+            <tr><td style="font-size:11.5px;color:var(--text3);font-weight:600">ДЛ-0041</td><td><strong>ИП Смирнова Е.В.</strong></td><td style="color:var(--text2)">Консалтинг</td><td><strong>45 000 ₽</strong></td><td><span class="tag tag-amber">Ожидает подписи</span></td><td><span class="tag tag-gray">2 / 3</span></td><td style="color:var(--text3);font-size:11.5px">10.04.2025</td></tr>
+            <tr><td style="font-size:11.5px;color:var(--text3);font-weight:600">ДЛ-0040</td><td><strong>ООО «Медиа Групп»</strong></td><td style="color:var(--text2)">Дизайн</td><td><strong>78 000 ₽</strong></td><td><span class="tag tag-gray">Отправлены документы</span></td><td><span class="tag tag-gray">1 / 3</span></td><td style="color:var(--text3);font-size:11.5px">08.04.2025</td></tr>
+            <tr><td style="font-size:11.5px;color:var(--text3);font-weight:600">ДЛ-0039</td><td><strong>Петров С.И. (СМЗ)</strong></td><td style="color:var(--text2)">Разработка</td><td><strong>32 000 ₽</strong></td><td><span class="tag tag-gray">Чек запрошен</span></td><td><span class="tag tag-gray">3 / 3</span></td><td style="color:var(--text3);font-size:11.5px">05.04.2025</td></tr>
+            <tr><td style="font-size:11.5px;color:var(--text3);font-weight:600">ДЛ-0038</td><td><strong>ООО «Строй Проект»</strong></td><td style="color:var(--text2)">Консультация</td><td><strong>15 000 ₽</strong></td><td><span class="tag tag-green">Завершён</span></td><td><span class="tag tag-gray">3 / 3</span></td><td style="color:var(--text3);font-size:11.5px">01.04.2025</td></tr>
+            <tr><td style="font-size:11.5px;color:var(--text3);font-weight:600">ДЛ-0037</td><td><strong>ИП Козлов Д.А.</strong></td><td style="color:var(--text2)">Аудит</td><td><strong>60 000 ₽</strong></td><td><span class="tag tag-red">Просрочен</span></td><td><span class="tag tag-gray">2 / 4</span></td><td style="color:var(--text3);font-size:11.5px">20.03.2025</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ══════ КАРТОЧКА СДЕЛКИ ══════ -->
+    <div class="page" id="p-deal-detail">
+      <div style="margin-bottom:12px"><span style="font-size:12.5px;color:var(--text2);cursor:pointer" onclick="go('deals')">← Сделки</span></div>
+      <div class="ph">
+        <div>
+          <div class="ph-title">ООО «Технологии Будущего»</div>
+          <div style="display:flex;align-items:center;gap:8px;margin-top:5px">
+            <span style="font-size:12px;color:var(--text3)">ДЛ-0042</span>
+            <span style="color:var(--border2)">·</span>
+            <span style="font-size:12px;color:var(--text2)">Разработка ПО</span>
+            <span class="tag tag-green">Подписан</span>
+          </div>
+        </div>
+        <div class="ph-actions">
+          <button class="btn btn-ghost btn-sm">Документы</button>
+          <button class="btn btn-dark btn-sm">Подписать КЭП</button>
+        </div>
+      </div>
+      <div class="g3">
+        <div class="card">
+          <div class="card-h"><span class="card-ht">Финансы</span></div>
+          <div class="card-b">
+            <div style="margin-bottom:14px"><div style="font-size:11px;font-weight:600;color:var(--text3);text-transform:uppercase;letter-spacing:.06em;margin-bottom:4px">Сумма договора</div><div style="font-size:22px;font-weight:700">120 000 ₽</div></div>
+            <div style="margin-bottom:14px"><div style="font-size:11px;font-weight:600;color:var(--text3);text-transform:uppercase;letter-spacing:.06em;margin-bottom:4px">Оплачено</div><div style="font-size:18px;font-weight:700">96 000 ₽</div><div style="height:3px;background:var(--border);border-radius:2px;margin-top:6px"><div style="width:80%;height:100%;background:var(--green);border-radius:2px"></div></div></div>
+            <div><div style="font-size:11px;font-weight:600;color:var(--text3);text-transform:uppercase;letter-spacing:.06em;margin-bottom:4px">Остаток</div><div style="font-size:15px;font-weight:600;color:var(--text2)">24 000 ₽</div></div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-h"><span class="card-ht">Документы</span></div>
+          <div>
+            <div style="display:flex;align-items:center;justify-content:space-between;padding:11px 16px;border-bottom:1px solid var(--border)"><span style="font-size:13px;font-weight:500">Договор №42</span><span class="tag tag-green">Подписан</span></div>
+            <div style="display:flex;align-items:center;justify-content:space-between;padding:11px 16px;border-bottom:1px solid var(--border)"><span style="font-size:13px;font-weight:500">Счёт №42</span><span class="tag tag-green">Оплачен</span></div>
+            <div style="display:flex;align-items:center;justify-content:space-between;padding:11px 16px;border-bottom:1px solid var(--border)"><span style="font-size:13px;font-weight:500">Акт №42</span><span class="tag tag-green">Подписан</span></div>
+            <div style="display:flex;align-items:center;justify-content:space-between;padding:11px 16px"><span style="font-size:13px;font-weight:500">УПД №42</span><span class="tag tag-amber">Ожидает</span></div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-h"><span class="card-ht">История</span></div>
+          <div class="card-b">
+            <div class="tl">
+              <div class="tl-item done"><div class="tl-text">Сделка создана</div><div class="tl-time">12 апр, 10:00</div></div>
+              <div class="tl-item done"><div class="tl-text">Документы сгенерированы</div><div class="tl-time">12 апр, 10:02</div></div>
+              <div class="tl-item done"><div class="tl-text">Отправлено через ЭДО</div><div class="tl-time">12 апр, 10:15</div></div>
+              <div class="tl-item done"><div class="tl-text">Договор подписан контрагентом</div><div class="tl-time">13 апр, 14:30</div></div>
+              <div class="tl-item done"><div class="tl-text">Платёж 96 000 ₽ сопоставлен</div><div class="tl-time">15 апр, 09:00</div></div>
+              <div class="tl-item now"><div class="tl-text">Ожидается подпись УПД</div><div class="tl-time">сейчас</div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══════ НОВАЯ СДЕЛКА ══════ -->
+    <div class="page" id="p-new-deal">
+      <div style="margin-bottom:12px"><span style="font-size:12.5px;color:var(--text2);cursor:pointer" onclick="go('deals')">← Назад</span></div>
+      <div class="ph-title" style="margin-bottom:18px">Новая сделка</div>
+      <div style="max-width:600px;display:flex;flex-direction:column;gap:12px">
+        <div class="card"><div class="card-h"><span class="card-ht">Контрагент</span></div><div class="card-b">
+          <div class="fr"><div class="fg"><label class="fl">Наименование</label><input class="fi" placeholder="ООО «…» или ФИО ИП"/></div><div class="fg"><label class="fl">ИНН</label><input class="fi" placeholder="7712345678"/></div></div>
+          <div class="fr"><div class="fg"><label class="fl">Тип договора</label><select class="fs"><option>Оказание услуг</option><option>Подряд</option><option>Поставка</option><option>Агентский</option></select></div><div class="fg"><label class="fl">Сумма, ₽</label><input class="fi" placeholder="0.00"/></div></div>
+          <div class="fr"><div class="fg"><label class="fl">Дата начала</label><input class="fi" type="date"/></div><div class="fg"><label class="fl">Дата окончания</label><input class="fi" type="date"/></div></div>
+          <div class="fg"><label class="fl">Предмет договора</label><textarea class="fta" placeholder="Краткое описание…"></textarea></div>
+        </div></div>
+        <div class="card"><div class="card-h"><span class="card-ht">Документы для генерации</span></div><div class="card-b" style="display:flex;flex-direction:column;gap:10px">
+          <label style="display:flex;align-items:center;gap:8px;font-size:13px;font-weight:500;cursor:pointer"><input type="checkbox" checked style="accent-color:var(--text);width:14px;height:14px"> Договор оказания услуг</label>
+          <label style="display:flex;align-items:center;gap:8px;font-size:13px;font-weight:500;cursor:pointer"><input type="checkbox" checked style="accent-color:var(--text);width:14px;height:14px"> Счёт на оплату</label>
+          <label style="display:flex;align-items:center;gap:8px;font-size:13px;font-weight:500;cursor:pointer"><input type="checkbox" checked style="accent-color:var(--text);width:14px;height:14px"> Акт выполненных работ</label>
+          <label style="display:flex;align-items:center;gap:8px;font-size:13px;font-weight:500;cursor:pointer"><input type="checkbox" style="accent-color:var(--text);width:14px;height:14px"> УПД</label>
+        </div></div>
+        <div style="display:flex;gap:8px"><button class="btn btn-dark" onclick="go('deals')">Создать сделку</button><button class="btn btn-ghost" onclick="go('deals')">Отмена</button></div>
+      </div>
+    </div>
+
+    <!-- ══════ ДОКУМЕНТЫ ══════ -->
+    <div class="page" id="p-documents">
+      <div class="ph"><div class="ph-title">Документы</div><div class="ph-actions"><button class="btn btn-ghost btn-sm">Фильтр</button></div></div>
+      <div class="card">
+        <table class="tbl">
+          <thead><tr><th>Документ</th><th>Сделка</th><th>Контрагент</th><th>Сумма</th><th>Статус</th><th>Дата</th></tr></thead>
+          <tbody>
+            <tr><td><div><div style="font-weight:600;font-size:13px">Договор №42</div><div style="font-size:11px;color:var(--text3)">PDF · 145 КБ</div></div></td><td style="color:var(--text3);font-size:11.5px">ДЛ-0042</td><td style="color:var(--text2)">ООО «Технологии»</td><td>120 000 ₽</td><td><span class="tag tag-green">Подписан</span></td><td style="color:var(--text3);font-size:11.5px">12.04.2025</td></tr>
+            <tr><td><div><div style="font-weight:600;font-size:13px">Акт №41</div><div style="font-size:11px;color:var(--text3)">DOCX · 62 КБ</div></div></td><td style="color:var(--text3);font-size:11.5px">ДЛ-0041</td><td style="color:var(--text2)">ИП Смирнова</td><td>45 000 ₽</td><td><span class="tag tag-amber">Ожидает подписи</span></td><td style="color:var(--text3);font-size:11.5px">10.04.2025</td></tr>
+            <tr><td><div><div style="font-weight:600;font-size:13px">Договор №40</div><div style="font-size:11px;color:var(--text3)">PDF · 201 КБ</div></div></td><td style="color:var(--text3);font-size:11.5px">ДЛ-0040</td><td style="color:var(--text2)">ООО «Медиа Групп»</td><td>78 000 ₽</td><td><span class="tag tag-gray">Отправлен ЭДО</span></td><td style="color:var(--text3);font-size:11.5px">08.04.2025</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ══════ ПЛАТЕЖИ ══════ -->
+    <div class="page" id="p-payments">
+      <div class="ph"><div class="ph-title">Платежи</div><div class="ph-actions"><button class="btn btn-ghost btn-sm">Импорт выписки</button></div></div>
+      <div class="g2">
+        <div class="card">
+          <div class="card-h"><span class="card-ht">Операции</span></div>
+          <div class="pay"><div class="pay-dir"><svg viewBox="0 0 24 24"><line x1="12" y1="19" x2="12" y2="5"/><polyline points="5 12 12 5 19 12"/></svg></div><div class="pay-info"><div class="pay-name">ООО «Технологии Будущего»</div><div class="pay-date">15 апр · <span class="tag tag-green" style="font-size:10px">Сопоставлен</span></div></div><div class="pay-val pay-in">+96 000 ₽</div></div>
+          <div class="pay"><div class="pay-dir"><svg viewBox="0 0 24 24"><line x1="12" y1="19" x2="12" y2="5"/><polyline points="5 12 12 5 19 12"/></svg></div><div class="pay-info"><div class="pay-name">ООО «Медиа Групп» — аванс</div><div class="pay-date">10 апр · <span class="tag tag-green" style="font-size:10px">Сопоставлен</span></div></div><div class="pay-val pay-in">+30 000 ₽</div></div>
+          <div class="pay"><div class="pay-dir"><svg viewBox="0 0 24 24"><line x1="12" y1="19" x2="12" y2="5"/><polyline points="5 12 12 5 19 12"/></svg></div><div class="pay-info"><div class="pay-name">Неизвестный плательщик</div><div class="pay-date">09 апр · <span class="tag tag-red" style="font-size:10px">Не сопоставлен</span></div></div><div class="pay-val pay-in">+12 500 ₽</div></div>
+          <div class="pay"><div class="pay-dir" style="transform:rotate(180deg)"><svg viewBox="0 0 24 24"><line x1="12" y1="19" x2="12" y2="5"/><polyline points="5 12 12 5 19 12"/></svg></div><div class="pay-info"><div class="pay-name">Налог УСН Q1 2025</div><div class="pay-date">28 мар · <span class="tag tag-gray" style="font-size:10px">Расход</span></div></div><div class="pay-val pay-out">−14 200 ₽</div></div>
+        </div>
+        <div class="card">
+          <div class="card-h"><span class="card-ht">Несопоставленные</span><span style="background:var(--text);color:#fff;font-size:10px;font-weight:700;padding:1px 6px;border-radius:8px">3</span></div>
+          <div class="card-b">
+            <div class="alert alert-red"><div class="alert-title">Требуют внимания</div><div class="alert-text">3 платежа на 37 500 ₽ не удалось сопоставить автоматически</div></div>
+            <div style="background:var(--muted);border:1px solid var(--border);border-radius:7px;padding:13px">
+              <div style="display:flex;justify-content:space-between;margin-bottom:7px"><span style="font-size:14px;font-weight:700">12 500 ₽</span><span class="tag tag-red">Не сопоставлен</span></div>
+              <div style="font-size:12px;color:var(--text2);margin-bottom:11px">09 апр · «Оплата по договору»</div>
+              <button class="btn btn-dark btn-sm">Сопоставить вручную</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══════ САМОЗАНЯТЫЕ ══════ -->
+    <div class="page" id="p-selfemployed">
+      <div class="ph"><div class="ph-title">Самозанятые</div><div class="ph-actions"><button class="btn btn-dark btn-sm">+ Добавить</button></div></div>
+      <div class="g2">
+        <div class="card">
+          <div class="card-h"><span class="card-ht">Контрагенты</span></div>
+          <div class="cont"><div class="cont-ava">ПС</div><div style="flex:1"><div class="cont-name">Петров Сергей Иванович</div><div class="cont-inn">ИНН 771234567890</div></div><div class="cont-r"><div class="cont-sum">32 000 ₽</div><div style="margin-top:3px"><span class="tag tag-green">Чек получен</span></div></div></div>
+          <div class="cont"><div class="cont-ava">КА</div><div style="flex:1"><div class="cont-name">Кузнецова Анна Д.</div><div class="cont-inn">ИНН 502987654321</div></div><div class="cont-r"><div class="cont-sum">18 000 ₽</div><div style="margin-top:3px"><span class="tag tag-amber">Чек запрошен</span></div></div></div>
+          <div class="cont"><div class="cont-ava">МВ</div><div style="flex:1"><div class="cont-name">Морозов Виктор А.</div><div class="cont-inn">ИНН 231456789012</div></div><div class="cont-r"><div class="cont-sum">25 000 ₽</div><div style="margin-top:3px"><span class="tag tag-red">Нет чека</span></div></div></div>
+        </div>
+        <div class="card">
+          <div class="card-h"><span class="card-ht">Реестр чеков</span></div>
+          <table class="tbl">
+            <thead><tr><th>Самозанятый</th><th>Сумма</th><th>Статус</th></tr></thead>
+            <tbody>
+              <tr><td>Петров С.И.</td><td>32 000 ₽</td><td><span class="tag tag-green">Верифицирован</span></td></tr>
+              <tr><td>Кузнецова А.Д.</td><td>18 000 ₽</td><td><span class="tag tag-amber">Ожидание</span></td></tr>
+              <tr><td>Морозов В.А.</td><td>25 000 ₽</td><td><span class="tag tag-red">Не получен</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══════ АРХИВ ══════ -->
+    <div class="page" id="p-archive">
+      <div class="ph"><div class="ph-title">Архив</div><div class="ph-sub">847 документов · срок хранения 5 лет</div></div>
+      <div style="display:flex;gap:8px;margin-bottom:14px">
+        <input class="fi" style="max-width:280px;margin:0" placeholder="Поиск по архиву…"/>
+        <select class="fs" style="max-width:140px"><option>Все типы</option><option>Договоры</option><option>Акты</option><option>Счета</option></select>
+      </div>
+      <div class="card">
+        <div class="arc">
+          <div class="arc-ico"><svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/></svg></div>
+          <div style="flex:1"><div class="arc-name">Договор №42 — ООО «Технологии Будущего»</div><div class="arc-meta">Договор оказания услуг · 145 КБ · Подписан КЭП</div></div>
+          <div class="arc-date"><div>12.04.2025</div><div style="font-size:10.5px;margin-top:1px">до 12.04.2030</div></div>
+        </div>
+        <div class="arc">
+          <div class="arc-ico"><svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/></svg></div>
+          <div style="flex:1"><div class="arc-name">Акт №38 — ООО «Строй Проект»</div><div class="arc-meta">Акт выполненных работ · 89 КБ · Подписан КЭП</div></div>
+          <div class="arc-date"><div>01.04.2025</div><div style="font-size:10.5px;margin-top:1px">до 01.04.2030</div></div>
+        </div>
+        <div class="arc">
+          <div class="arc-ico"><svg viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg></div>
+          <div style="flex:1"><div class="arc-name">Декларация УСН — 2024 год</div><div class="arc-meta">Налоговая отчётность · 201 КБ · Отправлена в ФНС</div></div>
+          <div class="arc-date"><div>25.03.2025</div><div style="font-size:10.5px;margin-top:1px">до 25.03.2029</div></div>
+        </div>
+        <div class="arc">
+          <div class="arc-ico"><svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg></div>
+          <div style="flex:1"><div class="arc-name">Чек №СМЗ-2041 — Петров С.И.</div><div class="arc-meta">Чек самозанятого · 32 КБ · Верифицирован ФНС</div></div>
+          <div class="arc-date"><div>14.04.2025</div><div style="font-size:10.5px;margin-top:1px">до 14.04.2030</div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══════ НАЛОГИ ══════ -->
+    <div class="page" id="p-tax">
+      <div class="ph"><div class="ph-title">Налоги и отчётность</div></div>
+      <div class="g2">
+        <div class="card">
+          <div class="card-h"><span class="card-ht">Налоговый календарь</span></div>
+          <div class="tax-row"><div class="tax-date"><div class="tax-day">25</div><div class="tax-mon">апр</div></div><div style="flex:1"><div class="tax-name">Авансовый платёж УСН — Q1</div><div class="tax-sub">К уплате: <strong>17 082 ₽</strong></div></div><span class="tag tag-red">3 дня</span></div>
+          <div class="tax-row"><div class="tax-date"><div class="tax-day">30</div><div class="tax-mon">апр</div></div><div style="flex:1"><div class="tax-name">Декларация по УСН</div><div class="tax-sub">За 2024 год</div></div><span class="tag tag-amber">8 дней</span></div>
+          <div class="tax-row"><div class="tax-date"><div class="tax-day">25</div><div class="tax-mon">июл</div></div><div style="flex:1"><div class="tax-name">Авансовый платёж УСН — Q2</div><div class="tax-sub">Расчётная сумма: ~15 000 ₽</div></div><span class="tag tag-gray">87 дней</span></div>
+        </div>
+        <div class="card">
+          <div class="card-h"><span class="card-ht">КУДиР — Q1 2025</span></div>
+          <div class="card-b">
+            <div style="background:var(--muted);border:1px solid var(--border);border-radius:7px;padding:14px;margin-bottom:14px">
+              <div style="display:flex;justify-content:space-between;font-size:12.5px;margin-bottom:9px"><span style="color:var(--text2)">Доходы</span><span style="font-weight:700">284 700 ₽</span></div>
+              <div style="display:flex;justify-content:space-between;font-size:12.5px;margin-bottom:9px"><span style="color:var(--text2)">Расходы</span><span style="font-weight:700">62 300 ₽</span></div>
+              <div style="display:flex;justify-content:space-between;font-size:12.5px;padding-top:9px;border-top:1px solid var(--border)"><span style="color:var(--text2)">Налог (УСН 6%)</span><span style="font-weight:700;font-size:15px">17 082 ₽</span></div>
+            </div>
+            <div style="display:flex;gap:8px">
+              <button class="btn btn-dark btn-sm">Отправить в ФНС</button>
+              <button class="btn btn-ghost btn-sm">Скачать</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══════ УВЕДОМЛЕНИЯ ══════ -->
+    <div class="page" id="p-notifications">
+      <div class="ph"><div class="ph-title">Уведомления</div><div class="ph-actions"><span style="font-size:12px;color:var(--text2);cursor:pointer;font-weight:500">Отметить все прочитанными</span></div></div>
+      <div class="card">
+        <div class="notif unread">
+          <div class="notif-ico"><svg viewBox="0 0 24 24"><path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg></div>
+          <div style="flex:1"><div class="notif-title">Срок уплаты налога через 3 дня</div><div class="notif-text">Авансовый платёж УСН за Q1 2025 — 17 082 ₽. Срок: 25 апреля</div><div class="notif-time">Сегодня, 09:00</div></div>
+          <div class="unread-dot"></div>
+        </div>
+        <div class="notif unread">
+          <div class="notif-ico"><svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/></svg></div>
+          <div style="flex:1"><div class="notif-title">Ожидается подпись: Акт №41</div><div class="notif-text">ИП Смирнова Е.В. не подписала акт уже 5 дней</div><div class="notif-time">Вчера, 18:00</div></div>
+          <div class="unread-dot"></div>
+        </div>
+        <div class="notif unread">
+          <div class="notif-ico"><svg viewBox="0 0 24 24"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6"/></svg></div>
+          <div style="flex:1"><div class="notif-title">Платёж сопоставлен автоматически</div><div class="notif-text">Поступление 96 000 ₽ сопоставлено со счётом №42</div><div class="notif-time">15 апр, 09:15</div></div>
+          <div class="unread-dot"></div>
+        </div>
+        <div class="notif">
+          <div class="notif-ico"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></div>
+          <div style="flex:1"><div class="notif-title">Чек самозанятого верифицирован</div><div class="notif-text">Чек от Петрова С.И. на 32 000 ₽ проверен через ФНС</div><div class="notif-time">14 апр, 14:22</div></div>
+        </div>
+        <div class="notif">
+          <div class="notif-ico"><svg viewBox="0 0 24 24"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg></div>
+          <div style="flex:1"><div class="notif-title">Документы отправлены через ЭДО</div><div class="notif-text">Договор и счёт по сделке ДЛ-0040 отправлены в ООО «Медиа Групп»</div><div class="notif-time">08 апр, 10:15</div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══════ НАСТРОЙКИ ══════ -->
+    <div class="page" id="p-settings">
+      <div class="ph"><div class="ph-title">Настройки</div></div>
+      <div style="max-width:560px;display:flex;flex-direction:column;gap:18px">
+        <div>
+          <div class="sec-lbl">Профиль ИП</div>
+          <div class="card"><div class="card-b">
+            <div class="fr"><div class="fg"><label class="fl">ФИО</label><input class="fi" value="Иванов Александр Сергеевич"/></div><div class="fg"><label class="fl">ИНН</label><input class="fi" value="771234567890"/></div></div>
+            <div class="fr"><div class="fg"><label class="fl">ОГРНИП</label><input class="fi" value="321774600123456"/></div><div class="fg"><label class="fl">Система налогообложения</label><select class="fs"><option>УСН 6% (доходы)</option><option>УСН 15%</option></select></div></div>
+            <button class="btn btn-dark btn-sm">Сохранить</button>
+          </div></div>
+        </div>
+        <div>
+          <div class="sec-lbl">Интеграции</div>
+          <div class="card">
+            <div class="srow"><div><div class="srow-lbl">Сбербанк Бизнес</div><div class="srow-sub">Автоматический импорт выписок</div></div><span class="tag tag-green">Подключён</span></div>
+            <div class="srow"><div><div class="srow-lbl">Контур.Диадок</div><div class="srow-sub">Электронный документооборот</div></div><span class="tag tag-green">Подключён</span></div>
+            <div class="srow"><div><div class="srow-lbl">КЭП</div><div class="srow-sub">Сертификат до 01.01.2026</div></div><span class="tag tag-amber">Скоро истекает</span></div>
+            <div class="srow"><div><div class="srow-lbl">Telegram-бот</div><div class="srow-sub">@dokumentpro_bot</div></div><span class="tag tag-green">Активен</span></div>
+          </div>
+        </div>
+        <div>
+          <div class="sec-lbl">Уведомления</div>
+          <div class="card">
+            <div class="srow"><div><div class="srow-lbl">Уведомления о платежах</div><div class="srow-sub">Поступления и несопоставленные</div></div><div class="tog on" onclick="this.classList.toggle('on')"></div></div>
+            <div class="srow"><div><div class="srow-lbl">Дедлайны по документам</div><div class="srow-sub">Напоминания о неподписанных документах</div></div><div class="tog on" onclick="this.classList.toggle('on')"></div></div>
+            <div class="srow"><div><div class="srow-lbl">Налоговый календарь</div><div class="srow-sub">За 7 и 3 дня до срока</div></div><div class="tog on" onclick="this.classList.toggle('on')"></div></div>
+            <div class="srow"><div><div class="srow-lbl">Дублировать в Telegram</div><div class="srow-sub">Все уведомления → бот</div></div><div class="tog on" onclick="this.classList.toggle('on')"></div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /content -->
+</main>
+
+<!-- MOBILE BOTTOM NAV -->
+<nav class="mob-nav" id="mobNav">
+  <div class="mob-nav-inner">
+    <div class="mob-nav-btn active" data-p="dashboard">
+      <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>
+      Главная
+    </div>
+    <div class="mob-nav-btn" data-p="deals">
+      <svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87"/><path d="M16 3.13a4 4 0 010 7.75"/></svg>
+      Сделки
+      <div class="mob-cnt">12</div>
+    </div>
+    <div class="mob-nav-btn" data-p="payments">
+      <svg viewBox="0 0 24 24"><rect x="1" y="4" width="22" height="16" rx="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg>
+      Финансы
+      <div class="mob-cnt">3</div>
+    </div>
+    <div class="mob-nav-btn" data-p="notifications">
+      <svg viewBox="0 0 24 24"><path d="M18 8A6 6 0 006 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 01-3.46 0"/></svg>
+      Уведомления
+      <div class="mob-cnt">5</div>
+    </div>
+    <div class="mob-nav-btn" data-p="settings">
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 010 2.83 2 2 0 01-2.83 0l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83-2.83l.06-.06A1.65 1.65 0 004.68 15a1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 012.83-2.83l.06.06A1.65 1.65 0 009 4.68a1.65 1.65 0 001-1.51V3a2 2 0 014 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 2.83l-.06.06A1.65 1.65 0 0019.4 9a1.65 1.65 0 001.51 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1z"/></svg>
+      Настройки
+    </div>
+  </div>
+</nav>
+
+</div>
+<script>
+// ── Theme ──────────────────────────────────
+const sunSVG  = `<svg viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.8"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>`;
+const moonSVG = `<svg viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.8"><path d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"/></svg>`;
+
+function toggleTheme() {
+  const dark = document.documentElement.classList.toggle('dark');
+  document.getElementById('themeBtn').innerHTML = dark ? sunSVG : moonSVG;
+  localStorage.setItem('theme', dark ? 'dark' : 'light');
+}
+// restore saved theme
+(function(){
+  const t = localStorage.getItem('theme');
+  if (t === 'dark') { document.documentElement.classList.add('dark'); document.getElementById('themeBtn').innerHTML = sunSVG; }
+})();
+
+const titles = { dashboard:'Дашборд', deals:'Сделки', 'new-deal':'Новая сделка', 'deal-detail':'Карточка сделки', documents:'Документы', payments:'Платежи', selfemployed:'Самозанятые', archive:'Архив', tax:'Налоги', notifications:'Уведомления', settings:'Настройки' };
+
+function go(id) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  const pg = document.getElementById('p-' + id);
+  if (pg) pg.classList.add('active');
+  document.getElementById('tbTitle').textContent = titles[id] || '';
+  document.querySelectorAll('.sb-link').forEach(l => l.classList.toggle('active', l.dataset.p === id));
+  document.querySelectorAll('.mob-nav-btn').forEach(l => l.classList.toggle('active', l.dataset.p === id));
+  closeSB();
+  window.scrollTo(0, 0);
+}
+function toggleSB() { document.getElementById('sidebar').classList.toggle('open'); document.getElementById('ov').classList.toggle('on'); }
+function closeSB()  { document.getElementById('sidebar').classList.remove('open'); document.getElementById('ov').classList.remove('on'); }
+
+document.querySelectorAll('.sb-link[data-p]').forEach(el => el.addEventListener('click', () => go(el.dataset.p)));
+document.querySelectorAll('.mob-nav-btn[data-p]').forEach(el => el.addEventListener('click', () => go(el.dataset.p)));
+
+function checkMob() { document.getElementById('mobNav').style.display = window.innerWidth <= 768 ? 'flex' : 'none'; }
+window.addEventListener('resize', checkMob);
+checkMob();
+</script>
+</body>
+</html>
